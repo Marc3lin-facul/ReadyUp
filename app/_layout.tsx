@@ -1,8 +1,11 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, LogBox, View } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '../src/contexts/AuthContext';
+
+// Oculta o aviso informativo do Expo Go sobre push remoto (notificações locais funcionam normalmente)
+LogBox.ignoreLogs(['expo-notifications']);
 
 function RootNavigation() {
   const { user, isLoading } = useAuth();
@@ -30,9 +33,17 @@ function RootNavigation() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: '#0D1117' },
+        headerTintColor: '#F0F6FC',
+        headerShadowVisible: false,
+      }}
+    >
+      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="lobby/[id]" options={{ title: 'Detalhes da Party' }} />
+      <Stack.Screen name="lobby/edit/[id]" options={{ title: 'Editar Lobby' }} />
     </Stack>
   );
 }
