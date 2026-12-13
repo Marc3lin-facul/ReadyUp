@@ -19,7 +19,14 @@ export interface GameAssets {
   ranks: GameRank[];
 }
 
-const CACHE_PREFIX = '@ReadyUp:assets_v1_';
+export interface ProfileBannerOption {
+  id: string;
+  label: string;
+  url: string;
+}
+
+const CACHE_PREFIX = '@ReadyUp:assets_v3_';
+const BANNERS_CACHE_KEY = '@ReadyUp:profile_banners_v1';
 
 async function fetchWithTimeout(url: string, timeoutMs = 8000): Promise<Response> {
   const controller = new AbortController();
@@ -31,6 +38,11 @@ async function fetchWithTimeout(url: string, timeoutMs = 8000): Promise<Response
   }
 }
 
+function normalizeGeneralRankName(rawName: string): string {
+  const cleaned = rawName.replace(/\s+(1|2|3|4|I|II|III|IV)$/i, '').trim();
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
+}
+
 async function fetchValorantAssets(): Promise<GameAssets> {
   const [agentsRes, tiersRes] = await Promise.all([
     fetchWithTimeout('https://valorant-api.com/v1/agents?isPlayableCharacter=true&language=pt-BR'),
@@ -38,7 +50,7 @@ async function fetchValorantAssets(): Promise<GameAssets> {
   ]);
 
   if (!agentsRes.ok || !tiersRes.ok) {
-    throw new Error('Falha ao buscar dados da API do Valorant.');
+    throw new Error('Falha ao buscar dados do Valorant.');
   }
 
   const agentsJson = await agentsRes.json();
@@ -54,15 +66,21 @@ async function fetchValorantAssets(): Promise<GameAssets> {
     }))
     .sort((a: GameCharacter, b: GameCharacter) => a.name.localeCompare(b.name));
 
-  // Pega a tabela competitiva mais recente e filtra elos válidos (tier >= 3)
   const episodes = tiersJson.data || [];
   const latestEpisode = episodes[episodes.length - 1];
-  const ranks: GameRank[] = (latestEpisode?.tiers || [])
-    .filter((t: any) => t.tier >= 3 && t.largeIcon)
-    .map((t: any) => ({
-      name: t.tierName,
-      icon: t.largeIcon,
-    }));
+  const rankMap = new Map<string, GameRank>();
+
+  for (const t of latestEpisode?.tiers || []) {
+    if (t.tier >= 3 && t.largeIcon && t.tierName) {
+      const generalName = normalizeGeneralRankName(t.tierName);
+      rankMap.set(generalName, {
+        name: generalName,
+        icon: t.largeIcon,
+      });
+    }
+  }
+
+  const ranks = Array.from(rankMap.values());
 
   return {
     characters,
@@ -71,7 +89,6 @@ async function fetchValorantAssets(): Promise<GameAssets> {
 }
 
 async function fetchLoLAssets(): Promise<GameAssets> {
-  // Busca dinamicamente a versão mais recente do Data Dragon
   const versionsRes = await fetchWithTimeout('https://ddragon.leagueoflegends.com/api/versions.json');
   if (!versionsRes.ok) {
     throw new Error('Falha ao obter versão do League of Legends.');
@@ -98,7 +115,22 @@ async function fetchLoLAssets(): Promise<GameAssets> {
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const ranks: GameRank[] = GAMES_CONFIG['League of Legends'].defaultRanks.map((name) => ({ name }));
+  // Brasões compactos (sem borda transparente excessiva)
+  const miniCrestBase =
+    'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests';
+
+  const ranks: GameRank[] = [
+    { name: 'Ferro', icon: `${miniCrestBase}/iron.png` },
+    { name: 'Bronze', icon: `${miniCrestBase}/bronze.png` },
+    { name: 'Prata', icon: `${miniCrestBase}/silver.png` },
+    { name: 'Ouro', icon: `${miniCrestBase}/gold.png` },
+    { name: 'Platina', icon: `${miniCrestBase}/platinum.png` },
+    { name: 'Esmeralda', icon: `${miniCrestBase}/emerald.png` },
+    { name: 'Diamante', icon: `${miniCrestBase}/diamond.png` },
+    { name: 'Mestre', icon: `${miniCrestBase}/master.png` },
+    { name: 'Grão-Mestre', icon: `${miniCrestBase}/grandmaster.png` },
+    { name: 'Desafiante', icon: `${miniCrestBase}/challenger.png` },
+  ];
 
   return { characters, ranks };
 }
@@ -126,14 +158,49 @@ async function fetchOverwatchAssets(): Promise<GameAssets> {
     }))
     .sort((a: GameCharacter, b: GameCharacter) => a.name.localeCompare(b.name));
 
-  const ranks: GameRank[] = GAMES_CONFIG.Overwatch.defaultRanks.map((name) => ({ name }));
+  const owRankBase = 'https://d1u1mce87gyfbn.cloudfront.net/game/rank-icons';
+  const ranks: GameRank[] = [
+    { name: 'Bronze', icon: `${owRankBase}/rank-BronzeTier.png` },
+    { name: 'Prata', icon: `${owRankBase}/rank-SilverTier.png` },
+    { name: 'Ouro', icon: `${owRankBase}/rank-GoldTier.png` },
+    { name: 'Platina', icon: `${owRankBase}/rank-PlatinumTier.png` },
+    { name: 'Diamante', icon: `${owRankBase}/rank-DiamondTier.png` },
+    { name: 'Mestre', icon: `${owRankBase}/rank-MasterTier.png` },
+    { name: 'Grão-Mestre', icon: `${owRankBase}/rank-GrandmasterTier.png` },
+    { name: 'Campeão' },
+  ];
 
   return { characters, ranks };
 }
 
 function getRainbowSixAssets(): GameAssets {
+  const operators = [
+    'Ash',
+    'Thermite',
+    'Sledge',
+    'Thatcher',
+    'Ace',
+    'Hibana',
+    'Buck',
+    'Iana',
+    'Zero',
+    'Jäger',
+    'Bandit',
+    'Mute',
+    'Valkyrie',
+    'Smoke',
+    'Doc',
+    'Mira',
+    'Azami',
+    'Fenrir',
+  ];
+
   return {
-    characters: [],
+    characters: operators.map((name) => ({
+      id: `r6-${name.toLowerCase()}`,
+      name,
+      icon: '',
+    })),
     ranks: GAMES_CONFIG['Rainbow Six'].defaultRanks.map((name) => ({ name })),
   };
 }
@@ -170,11 +237,61 @@ export async function getGameAssets(game: GameType, forceRefresh = false): Promi
     await AsyncStorage.setItem(cacheKey, JSON.stringify(assets));
     return assets;
   } catch (error) {
-    // Se falhar a rede e existir cache antigo, usa o cache como fallback
     const staleCache = await AsyncStorage.getItem(cacheKey);
     if (staleCache) {
       return JSON.parse(staleCache);
     }
     throw error;
+  }
+}
+
+export async function getProfileBanners(): Promise<ProfileBannerOption[]> {
+  const cached = await AsyncStorage.getItem(BANNERS_CACHE_KEY);
+  if (cached) {
+    return JSON.parse(cached);
+  }
+
+  const lolSplashes: ProfileBannerOption[] = [
+    {
+      id: 'lol-ahri',
+      label: 'LoL • Ahri',
+      url: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg',
+    },
+    {
+      id: 'lol-yasuo',
+      label: 'LoL • Yasuo',
+      url: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_0.jpg',
+    },
+    {
+      id: 'lol-jinx',
+      label: 'LoL • Jinx',
+      url: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg',
+    },
+    {
+      id: 'lol-thresh',
+      label: 'LoL • Thresh',
+      url: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Thresh_0.jpg',
+    },
+  ];
+
+  try {
+    const res = await fetchWithTimeout('https://valorant-api.com/v1/playercards?language=pt-BR');
+    if (!res.ok) return lolSplashes;
+
+    const json = await res.json();
+    const valCards: ProfileBannerOption[] = (json.data || [])
+      .filter((c: any) => c.wideArt)
+      .slice(0, 12)
+      .map((c: any) => ({
+        id: c.uuid,
+        label: `Valorant • ${c.displayName}`,
+        url: c.wideArt,
+      }));
+
+    const combined = [...valCards, ...lolSplashes];
+    await AsyncStorage.setItem(BANNERS_CACHE_KEY, JSON.stringify(combined));
+    return combined;
+  } catch {
+    return lolSplashes;
   }
 }

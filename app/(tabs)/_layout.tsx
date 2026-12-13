@@ -24,7 +24,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Explorar',
-          headerTitle: 'ReadyUp • Lobbies (+1)',
+          headerTitle: 'ReadyUp',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="game-controller" size={size} color={color} />
           ),
@@ -33,8 +33,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="create"
         options={{
-          title: 'Criar +1',
-          headerTitle: 'Abrir Vaga na Party',
+          title: 'Criar',
+          headerTitle: 'Criar Lobby',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="add-circle" size={size} color={color} />
           ),
@@ -44,7 +44,7 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: 'Perfil',
-          headerTitle: 'Meu Perfil Gamer',
+          headerTitle: 'Meu Perfil',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" size={size} color={color} />
           ),

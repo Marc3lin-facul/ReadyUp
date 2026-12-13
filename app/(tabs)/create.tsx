@@ -5,7 +5,6 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  Image,
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
@@ -18,8 +17,9 @@ import { GameType } from '../../src/types';
 import { GAMES_CONFIG, VIBE_TAGS } from '../../src/constants/games';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { createLobby } from '../../src/services/lobbyStorage';
-import { getGameAssets, GameCharacter, GameRank } from '../../src/services/gameApi';
+import { getGameAssets, GameRank } from '../../src/services/gameApi';
 import { LoadingOrError } from '../../src/components/LoadingOrError';
+import { RankEmblem } from '../../src/components/RankEmblem';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -35,32 +35,31 @@ const GAMES: GameType[] = ['Valorant', 'League of Legends', 'Overwatch', 'Rainbo
 export default function CreateLobbyScreen() {
   const { user } = useAuth();
 
-  const [game, setGame] = useState<GameType>(user?.favoriteGame || 'Valorant');
+  const configuredGames = user ? (Object.keys(user.gameProfiles) as GameType[]) : [];
+  const initialGame: GameType = configuredGames[0] || 'Valorant';
+
+  const [game, setGame] = useState<GameType>(initialGame);
   const [title, setTitle] = useState('');
+  const [customTag, setCustomTag] = useState('');
   const [rankRequired, setRankRequired] = useState('');
   const [rankIcon, setRankIcon] = useState<string | undefined>(undefined);
   const [roleNeeded, setRoleNeeded] = useState('');
-  const [selectedChar, setSelectedChar] = useState<GameCharacter | null>(null);
   const [selectedTags, setSelectedTags] = useState<string[]>(['Mic Obrigatório']);
 
   const [ranks, setRanks] = useState<GameRank[]>([]);
-  const [characters, setCharacters] = useState<GameCharacter[]>([]);
   const [loadingAssets, setLoadingAssets] = useState(false);
-  const [assetsError, setAssetsError] = useState<string | null>(null);
 
   useEffect(() => {
+    const savedTag = user?.gameProfiles?.[game]?.gamerTag || user?.defaultTag || '';
+    setCustomTag(savedTag);
     loadAssetsForGame(game);
-  }, [game]);
+  }, [game, user]);
 
   async function loadAssetsForGame(targetGame: GameType) {
     try {
       setLoadingAssets(true);
-      setAssetsError(null);
-      setSelectedChar(null);
-
       const assets = await getGameAssets(targetGame);
       setRanks(assets.ranks);
-      setCharacters(assets.characters.slice(0, 24)); // Exibe os 24 primeiros para seleção rápida
 
       if (assets.ranks.length > 0) {
         const defaultRank = assets.ranks[Math.min(3, assets.ranks.length - 1)];
@@ -68,15 +67,12 @@ export default function CreateLobbyScreen() {
         setRankIcon(defaultRank.icon);
       }
 
-      const roles = GAMES_CONFIG[targetGame].roles;
-      setRoleNeeded(roles[0]);
-    } catch (err) {
-      setAssetsError('Erro ao carregar dados da API. Usando valores padrão.');
+      setRoleNeeded(GAMES_CONFIG[targetGame].roles[0]);
+    } catch {
       const fallbackRanks = GAMES_CONFIG[targetGame].defaultRanks.map((name) => ({ name }));
       setRanks(fallbackRanks);
       setRankRequired(fallbackRanks[0].name);
       setRankIcon(undefined);
-      setCharacters([]);
     } finally {
       setLoadingAssets(false);
     }
@@ -94,35 +90,37 @@ export default function CreateLobbyScreen() {
       if (status === 'granted') {
         await Notifications.scheduleNotificationAsync({
           content: {
-            title: 'Lobby publicado no ReadyUp!',
-            body: `Sua party "${lobbyTitle}" já está visível para jogadores +1.`,
+            title: 'Lobby publicado!',
+            body: `"${lobbyTitle}" está ativo por 30 minutos.`,
           },
           trigger: null,
         });
       }
     } catch {
-      // Ignora caso o aparelho bloqueie notificações em segundo plano
+      // Ignora se notificações estiverem bloqueadas
     }
   }
 
   async function handleCreate() {
     if (!user) return;
     if (!title.trim()) {
-      Alert.alert('Campo obrigatório', 'Digite um título curto para o seu lobby.');
+      Alert.alert('Campo obrigatório', 'Digite um título curto para o lobby.');
+      return;
+    }
+    if (!customTag.trim()) {
+      Alert.alert('Tag obrigatória', 'Informe sua GamerTag / ID.');
       return;
     }
 
     await createLobby({
       creatorId: user.id,
       creatorName: user.name,
-      creatorTag: user.gamerTag,
+      creatorTag: customTag.trim(),
       game,
       title: title.trim(),
       rankRequired,
       rankIcon,
       roleNeeded,
-      characterName: selectedChar?.name,
-      characterIcon: selectedChar?.icon,
       currentPlayers: 4,
       maxPlayers: 5,
       tags: selectedTags,
@@ -141,7 +139,7 @@ export default function CreateLobbyScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.label}>1. Selecione o Jogo</Text>
+        <Text style={styles.label}>Jogo</Text>
         <View style={styles.rowWrap}>
           {GAMES.map((g) => {
             const active = game === g;
@@ -150,7 +148,10 @@ export default function CreateLobbyScreen() {
                 key={g}
                 style={[
                   styles.chip,
-                  active && { backgroundColor: GAMES_CONFIG[g].color, borderColor: GAMES_CONFIG[g].color },
+                  active && {
+                    backgroundColor: GAMES_CONFIG[g].color,
+                    borderColor: GAMES_CONFIG[g].color,
+                  },
                 ]}
                 onPress={() => setGame(g)}
               >
@@ -162,7 +163,7 @@ export default function CreateLobbyScreen() {
           })}
         </View>
 
-        <Text style={styles.label}>2. Título da Party (4/5)</Text>
+        <Text style={styles.label}>Título</Text>
         <TextInput
           style={styles.input}
           placeholder="Ex: Falta +1 Suporte para fechar time agora"
@@ -171,14 +172,26 @@ export default function CreateLobbyScreen() {
           onChangeText={setTitle}
         />
 
+        <Text style={styles.label}>Sua Tag no {GAMES_CONFIG[game].shortName}</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Ex: Nick#BR1 ou Discord"
+          placeholderTextColor="#6E7681"
+          value={customTag}
+          onChangeText={setCustomTag}
+        />
+
         {loadingAssets ? (
-          <LoadingOrError loading={true} loadingText={`Buscando elos e personagens de ${game}...`} />
+          <LoadingOrError loading={true} loadingText="Carregando elos..." />
         ) : (
           <>
-            {assetsError ? <Text style={styles.warnText}>{assetsError}</Text> : null}
-
-            <Text style={styles.label}>3. Elo / Patente Mínima (API)</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hScroll}>
+            <Text style={styles.label}>Elo Mínimo</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.hScroll}
+              contentContainerStyle={styles.hScrollContent}
+            >
               {ranks.map((r) => {
                 const active = rankRequired === r.name;
                 return (
@@ -190,14 +203,14 @@ export default function CreateLobbyScreen() {
                       setRankIcon(r.icon);
                     }}
                   >
-                    {r.icon ? <Image source={{ uri: r.icon }} style={styles.rankIcon} /> : null}
+                    <RankEmblem rank={r.name} icon={r.icon} size={36} />
                     <Text style={[styles.cardText, active && { color: '#FFF' }]}>{r.name}</Text>
                   </TouchableOpacity>
                 );
               })}
             </ScrollView>
 
-            <Text style={styles.label}>4. Função / Rota Necessária</Text>
+            <Text style={styles.label}>Função</Text>
             <View style={styles.rowWrap}>
               {GAMES_CONFIG[game].roles.map((role) => {
                 const active = roleNeeded === role;
@@ -212,33 +225,10 @@ export default function CreateLobbyScreen() {
                 );
               })}
             </View>
-
-            {characters.length > 0 && (
-              <>
-                <Text style={styles.label}>5. Personagem Sugerido (Opcional • API)</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hScroll}>
-                  {characters.map((char) => {
-                    const active = selectedChar?.id === char.id;
-                    return (
-                      <TouchableOpacity
-                        key={char.id}
-                        style={[styles.charCard, active && styles.activeCard]}
-                        onPress={() => setSelectedChar(active ? null : char)}
-                      >
-                        <Image source={{ uri: char.icon }} style={styles.charAvatar} />
-                        <Text style={styles.charName} numberOfLines={1}>
-                          {char.name}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
-              </>
-            )}
           </>
         )}
 
-        <Text style={styles.label}>6. Estilo da Party</Text>
+        <Text style={styles.label}>Preferências</Text>
         <View style={styles.rowWrap}>
           {VIBE_TAGS.map((tag) => {
             const active = selectedTags.includes(tag);
@@ -255,7 +245,7 @@ export default function CreateLobbyScreen() {
         </View>
 
         <TouchableOpacity style={styles.submitBtn} onPress={handleCreate}>
-          <Text style={styles.submitBtnText}>Publicar Lobby (+1)</Text>
+          <Text style={styles.submitBtnText}>Publicar</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -276,7 +266,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  hScroll: { flexDirection: 'row', marginBottom: 4 },
+  hScroll: { flexGrow: 0, marginBottom: 4 },
+  hScrollContent: { alignItems: 'center', paddingVertical: 2 },
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -296,24 +287,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 10,
     marginRight: 8,
-    minWidth: 84,
+    minWidth: 92,
+    height: 86,
+    gap: 6,
   },
   activeCard: { borderColor: '#FF4655', backgroundColor: 'rgba(255, 70, 85, 0.15)' },
-  rankIcon: { width: 32, height: 32, marginBottom: 4, resizeMode: 'contain' },
   cardText: { color: '#C9D1D9', fontSize: 12, fontWeight: '600' },
-  charCard: {
-    alignItems: 'center',
-    backgroundColor: '#161B22',
-    borderWidth: 1,
-    borderColor: '#30363D',
-    borderRadius: 10,
-    padding: 8,
-    marginRight: 8,
-    width: 76,
-  },
-  charAvatar: { width: 42, height: 42, borderRadius: 21, marginBottom: 4 },
-  charName: { color: '#C9D1D9', fontSize: 11, textAlign: 'center' },
-  warnText: { color: '#E3B341', fontSize: 12, marginTop: 6 },
   submitBtn: {
     backgroundColor: '#FF4655',
     padding: 16,

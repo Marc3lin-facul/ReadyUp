@@ -1,4 +1,4 @@
-import { ScrollView, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { GameType } from '../types';
 import { GAMES_CONFIG } from '../constants/games';
 
@@ -19,46 +19,58 @@ const OPTIONS: FilterOption[] = [
 
 export function GameFilterBar({ selected, onSelect }: Props) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.container}
-    >
-      {OPTIONS.map((option) => {
-        const isActive = selected === option;
-        const activeColor = option === 'Todos' ? '#FF4655' : GAMES_CONFIG[option].color;
-        const label = option === 'Todos' ? 'Todos os Jogos' : GAMES_CONFIG[option].shortName;
+    <View style={styles.wrapper}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.scroll}
+        contentContainerStyle={styles.container}
+      >
+        {OPTIONS.map((option) => {
+          const isActive = selected === option;
+          const activeColor = option === 'Todos' ? '#FF4655' : GAMES_CONFIG[option].color;
+          const label = option === 'Todos' ? 'Todos os Jogos' : GAMES_CONFIG[option].shortName;
 
-        return (
-          <TouchableOpacity
-            key={option}
-            style={[
-              styles.chip,
-              isActive && { backgroundColor: activeColor, borderColor: activeColor },
-            ]}
-            onPress={() => onSelect(option)}
-          >
-            <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{label}</Text>
-          </TouchableOpacity>
-        );
-      })}
-    </ScrollView>
+          return (
+            <TouchableOpacity
+              key={option}
+              style={[
+                styles.chip,
+                isActive && { backgroundColor: activeColor, borderColor: activeColor },
+              ]}
+              onPress={() => onSelect(option)}
+            >
+              <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{label}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    height: 58,
+    justifyContent: 'center',
+  },
+  scroll: {
+    flexGrow: 0,
+  },
   container: {
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    alignItems: 'center',
     gap: 8,
   },
   chip: {
+    height: 36,
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 18,
     backgroundColor: '#161B22',
     borderWidth: 1,
     borderColor: '#30363D',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   chipText: {
     color: '#8B949E',

@@ -4,7 +4,6 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '../src/contexts/AuthContext';
 
-// Oculta o aviso informativo do Expo Go sobre push remoto (notificações locais funcionam normalmente)
 LogBox.ignoreLogs(['expo-notifications']);
 
 function RootNavigation() {
@@ -42,8 +41,10 @@ function RootNavigation() {
     >
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="lobby/[id]" options={{ title: 'Detalhes da Party' }} />
-      <Stack.Screen name="lobby/edit/[id]" options={{ title: 'Editar Lobby' }} />
+      <Stack.Screen name="lobby/[id]" options={{ title: 'Lobby' }} />
+      <Stack.Screen name="lobby/edit/[id]" options={{ title: 'Editar' }} />
+      <Stack.Screen name="player/[id]" options={{ title: 'Perfil' }} />
+      <Stack.Screen name="profile/edit" options={{ title: 'Editar Perfil' }} />
     </Stack>
   );
 }
