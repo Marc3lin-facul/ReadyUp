@@ -4,20 +4,6 @@ Aplicativo mobile desenvolvido em **React Native** com **Expo Router** para cone
 
 ---
 
-## Capturas de Tela
-
-| Explorar (Lobbies & Modo Solo) | Criar Lobby | Detalhes & Chat |
-| :---: | :---: | :---: |
-| ![Explorar](./assets/screenshots/explorar.png) | ![Criar Lobby](./assets/screenshots/criar.png) | ![Detalhes e Chat](./assets/screenshots/lobby.png) |
-
-| Perfil Estilo Steam | Editar Perfil & Cards | Vitrine Pública |
-| :---: | :---: | :---: |
-| ![Meu Perfil](./assets/screenshots/perfil.png) | ![Editar Perfil](./assets/screenshots/editar-perfil.png) | ![Perfil Público](./assets/screenshots/vitrine.png) |
-
-*(Substitua os caminhos `./assets/screenshots/...` pelos arquivos das suas capturas de tela).*
-
----
-
 ## Funcionalidades
 
 * **Feed de Lobbies com Expiração Automática:** Salas ativas por **30 minutos** com contador regressivo, filtro horizontal por jogo, ordenação automática (ativos no topo) e renovação rápida (`+30m`) pelo líder da party.
@@ -78,6 +64,19 @@ Aplicativo mobile desenvolvido em **React Native** com **Expo Router** para cone
     ├── services/           # gameApi (integração + cache) e lobbyStorage (CRUD + TTL)
     └── types/              # Tipagens TypeScript
 ```
+
+---
+## Capturas de Tela
+
+| Explorar (Lobbies & Modo Solo) | Criar Lobby | Detalhes & Chat |
+| :---: | :---: | :---: |
+| ![Explorar](./assets/screenshots/explorar.png) | ![Criar Lobby](./assets/screenshots/criar.png) | ![Detalhes e Chat](./assets/screenshots/lobby.png) |
+
+| Perfil Estilo Steam | Editar Perfil & Cards | Vitrine Pública |
+| :---: | :---: | :---: |
+| ![Meu Perfil](./assets/screenshots/perfil.png) | ![Editar Perfil](./assets/screenshots/editar-perfil.png) | ![Perfil Público](./assets/screenshots/vitrine.png) |
+
+*(Substitua os caminhos `./assets/screenshots/...` pelos arquivos das suas capturas de tela).*
 
 ---
 
