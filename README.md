@@ -4,16 +4,45 @@ Aplicativo mobile desenvolvido em **React Native** com **Expo Router** para cone
 
 ---
 
+## Capturas de Tela
+
+| Explorar (Lobbies & Modo Solo) | Criar Lobby | Detalhes & Chat |
+| :---: | :---: | :---: |
+| ![Explorar](./assets/screenshots/explorar.png) | ![Criar Lobby](./assets/screenshots/criar.png) | ![Detalhes e Chat](./assets/screenshots/lobby.png) |
+
+| Perfil Estilo Steam | Editar Perfil & Cards | Vitrine Pública |
+| :---: | :---: | :---: |
+| ![Meu Perfil](./assets/screenshots/perfil.png) | ![Editar Perfil](./assets/screenshots/editar-perfil.png) | ![Perfil Público](./assets/screenshots/vitrine.png) |
+
+*(Substitua os caminhos `./assets/screenshots/...` pelos arquivos das suas capturas de tela).*
+
+---
+
 ## Funcionalidades
 
-* **Feed de Lobbies com Expiração Automática:** Salas ativas por **30 minutos** com contador regressivo em tempo real, filtro horizontal por jogo e renovação rápida (`+30m`) pelo líder da party.
+* **Feed de Lobbies com Expiração Automática:** Salas ativas por **30 minutos** com contador regressivo, filtro horizontal por jogo, ordenação automática (ativos no topo) e renovação rápida (`+30m`) pelo líder da party.
 * **Modo Solo (Radar de Jogadores):** Jogadores avulsos podem ativar o status de disponibilidade para aparecerem em destaque para grupos `4/5` que precisam fechar time.
 * **Criação e Gestão de Salas:** Escolha do jogo, elo mínimo geral com emblemas visuais, função/rota necessária, preferências (`Mic Obrigatório`, `Sem Tilt`, `Tryhard`, etc.), aprovação de solicitações e **Chat** integrado com respostas rápidas.
 * **Perfil Multi-Jogo & Vitrine estilo Steam:**
   * Configuração independente por jogo (**Tag/ID**, **Elo Geral** e até **3 personagens favoritos**).
   * Personalização visual com **Card de Capa**, foto de perfil (câmera ou galeria), bio, sistema de **Seguidores/Seguindo** e **Nível** calculado pela reputação.
-* **Sistema de Reputação:** Avaliações rápidas (`Boa Call`, `Sem Tilt`, `Trabalho em Equipe` e `Pontual`) nos perfis e pós-lobby.
-* **Recursos Nativos:** Cópia de GamerTag com um toque (`expo-clipboard`), resposta tátil (`expo-haptics`), notificações locais (`expo-notifications`) e persistência local (`AsyncStorage`).
+* **Sistema de Reputação:** Avaliações rápidas (`Boa Call`, `Sem Tilt`, `Trabalho em Equipe` e `Pontual`) nos perfis públicos e pós-lobby.
+
+---
+
+## Bibliotecas e Tecnologias Utilizadas
+
+| Categoria | Biblioteca / Pacote | Finalidade no Projeto |
+| :--- | :--- | :--- |
+| **Core & Framework** | `expo` / `react-native` / `typescript` | Base multiplataforma e tipagem estática |
+| **Navegação** | `expo-router` | Roteamento baseado em arquivos, abas (`Tabs`) e rotas dinâmicas (`Stack`) |
+| **Persistência Local** | `@react-native-async-storage/async-storage` | Armazenamento local de sessão, usuários, lobbies e cache das APIs |
+| **Área de Transferência** | `expo-clipboard` | Cópia da GamerTag / ID com um toque |
+| **Câmera e Galeria** | `expo-image-picker` | Captura e seleção de foto para o avatar do usuário |
+| **Feedback Tátil** | `expo-haptics` | Vibração tátil ao copiar tags, criar salas, seguir perfis e enviar mensagens |
+| **Notificações** | `expo-notifications` | Alertas locais ao publicar lobbies, solicitar vaga e fechar times (`5/5`) |
+| **Interface & Ícones** | `@expo/vector-icons` (`Ionicons`) | Ícones vetoriais da interface e emblemas de reputação |
+| **Layout Seguro** | `react-native-safe-area-context` / `expo-status-bar` | Ajuste automático às barras de status e entalhes da tela |
 
 ---
 
@@ -40,6 +69,8 @@ Aplicativo mobile desenvolvido em **React Native** com **Expo Router** para cone
 │   ├── player/[id].tsx     # Perfil público estilo Steam e botão Seguir
 │   ├── profile/edit.tsx    # Edição de avatar, bio e escolha de Card
 │   └── _layout.tsx         # Roteamento raiz e controle de sessão
+├── assets/
+│   └── screenshots/        # Capturas de tela da aplicação
 └── src/
     ├── components/         # LobbyCard, GameFilterBar, RankEmblem, LoadingOrError
     ├── constants/          # Configurações dos jogos, cores e selos de reputação
