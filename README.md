@@ -74,15 +74,13 @@ O **ReadyUp** oferece um feed rápido e objetivo onde o líder da party publica 
 ---
 ## Capturas de Tela
 
-| Explorar (Lobbies & Modo Solo) | Criar Lobby | Detalhes & Chat |
+| Explorar (Lobbies & Modo Solo) | Criar Lobby | Criar Conta |
 | :---: | :---: | :---: |
 | ![Explorar](./assets/screenshots/tela_inicial.jpg) | ![Criar Lobby](./assets/screenshots/criar_lobby.jpg) | ![Criar Conta](./assets/screenshots/criar_conta.jpg) |
 
-| Perfil Estilo Steam | Editar Perfil & Cards | Vitrine Pública |
+| Perfil | Editar Perfil | Vitrine Pública |
 | :---: | :---: | :---: |
 | ![Meu Perfil](./assets/screenshots/perfil_usuario.jpg) | ![Editar Perfil](./assets/screenshots/editar_perfil.jpg) | ![Perfil Público](./assets/screenshots/vitrine_perfil.jpg) |
-
-*(Substitua os caminhos `./assets/screenshots/...` pelos arquivos das suas capturas de tela).*
 
 ---
 
