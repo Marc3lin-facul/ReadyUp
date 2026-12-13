@@ -3,7 +3,13 @@
 Aplicativo mobile desenvolvido em **React Native** com **Expo Router** para conectar grupos incompletos (`4/5`) a jogadores disponíveis (`+1`) em jogos competitivos, eliminando a espera nas filas ranqueadas.
 
 ---
+# Sobre a Proposta
 
+Em jogos competitivos 5v5 como **Valorant**, **League of Legends (Flex)**, **Overwatch 2** e **Rainbow Six Siege**, grupos com 4 jogadores são frequentemente impedidos de iniciar partidas ranqueadas ou enfrentam longas esperas para completar o time.
+
+O **ReadyUp** oferece um feed rápido e objetivo onde o líder da party publica a vaga em aberto (`4/5`), especifica o elo mínimo, a função necessária e o estilo de comunicação, permitindo que outros jogadores solicitem entrada como `+1` ou copiem a GamerTag/Riot ID com um toque.
+
+---
 ## Funcionalidades
 
 * **Feed de Lobbies com Expiração Automática:** Salas ativas por **30 minutos** com contador regressivo, filtro horizontal por jogo, ordenação automática (ativos no topo) e renovação rápida (`+30m`) pelo líder da party.
