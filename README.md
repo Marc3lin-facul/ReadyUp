@@ -1,109 +1,75 @@
-# ReadyUp — Encontre seu +1 para Partidas Ranqueadas
+# ReadyUp 🎮
 
-Aplicação mobile multiplataforma desenvolvida em **React Native com Expo** para resolver o bloqueio de filas ranqueadas em grupos de 4 jogadores (*4-stack*). O aplicativo conecta rapidamente parties incompletas ao 5º jogador compatível por jogo, patente/elo e função desejada.
-
----
-
-## Sobre a Proposta
-
-Em jogos competitivos 5v5 como **Valorant**, **League of Legends (Flex)**, **Overwatch 2** e **Rainbow Six Siege**, grupos com 4 jogadores são frequentemente impedidos de iniciar partidas ranqueadas ou enfrentam longas esperas para completar o time.
-
-O **ReadyUp** oferece um feed rápido e objetivo onde o líder da party publica a vaga em aberto (`4/5`), especifica o elo mínimo, a função necessária e o estilo de comunicação, permitindo que outros jogadores solicitem entrada como `+1` ou copiem a GamerTag/Riot ID com um toque.
+Aplicativo mobile desenvolvido em **React Native** com **Expo Router** para conectar grupos incompletos (`4/5`) a jogadores disponíveis (`+1`) em jogos competitivos, eliminando a espera nas filas ranqueadas.
 
 ---
 
-## Funcionalidades Implementadas
+## Funcionalidades
 
-- **Autenticação e Controle de Acesso:**
-  - Tela de Login com validação de campos e feedback visual de erro.
-  - Cadastro local de novos jogadores com definição de GamerTag e jogo favorito.
-  - Persistência de sessão via `AsyncStorage` (mantém o usuário autenticado ao fechar e reabrir o aplicativo).
-  - Proteção de rotas privadas e fluxo funcional de Logout.
-- **Feed de Lobbies (`FlatList`) e Filtros:**
-  - Listagem performática com atualização por gesto (*pull-to-refresh*) e filtro rápido por jogo.
-  - Cópia instantânea da GamerTag/Riot ID do líder com feedback tátil.
-- **CRUD Completo de Lobbies:**
-  - **Create:** Publicação de novas vagas `+1` com seleção dinâmica de patente e personagem.
-  - **Read:** Visualização no feed e tela de detalhes completa da party.
-  - **Update:** Edição de título, elo, função e status (`Procurando +1` ou `Lobby Completo 5/5`), além de aprovação de candidatos.
-  - **Delete:** Encerramento e exclusão de lobbies com confirmação.
-- **Integração com APIs Públicas (*Cache-First*):**
-  - Consumo de ícones oficiais de patentes e agentes/campeões via **Valorant-API**, **Riot Data Dragon** e **OverFast API**, com cache local automático no `AsyncStorage` para resiliência offline.
-- **Recursos Nativos do Expo:**
-  - `expo-image-picker`: Foto de perfil capturada pela câmera ou selecionada da galeria do aparelho.
-  - `expo-notifications`: Notificações locais disparadas ao publicar um lobby, solicitar vaga ou aceitar o 5º jogador.
-  - `expo-haptics`: Resposta tátil nas ações principais.
-  - `expo-clipboard`: Cópia rápida de identificadores de jogo.
+* **Feed de Lobbies com Expiração Automática:** Salas ativas por **30 minutos** com contador regressivo em tempo real, filtro horizontal por jogo e renovação rápida (`+30m`) pelo líder da party.
+* **Modo Solo (Radar de Jogadores):** Jogadores avulsos podem ativar o status de disponibilidade para aparecerem em destaque para grupos `4/5` que precisam fechar time.
+* **Criação e Gestão de Salas:** Escolha do jogo, elo mínimo geral com emblemas visuais, função/rota necessária, preferências (`Mic Obrigatório`, `Sem Tilt`, `Tryhard`, etc.), aprovação de solicitações e **Chat** integrado com respostas rápidas.
+* **Perfil Multi-Jogo & Vitrine estilo Steam:**
+  * Configuração independente por jogo (**Tag/ID**, **Elo Geral** e até **3 personagens favoritos**).
+  * Personalização visual com **Card de Capa**, foto de perfil (câmera ou galeria), bio, sistema de **Seguidores/Seguindo** e **Nível** calculado pela reputação.
+* **Sistema de Reputação:** Avaliações rápidas (`Boa Call`, `Sem Tilt`, `Trabalho em Equipe` e `Pontual`) nos perfis e pós-lobby.
+* **Recursos Nativos:** Cópia de GamerTag com um toque (`expo-clipboard`), resposta tátil (`expo-haptics`), notificações locais (`expo-notifications`) e persistência local (`AsyncStorage`).
 
 ---
 
-## Tecnologias e Bibliotecas Utilizadas
+## Jogos Suportados e APIs Integradas
 
-- **Core:** React Native, Expo SDK, TypeScript
-- **Navegação:** Expo Router (`Stack` + `Bottom Tabs`)
-- **Gerenciamento de Estado:** React Context API (`AuthContext`)
-- **Armazenamento Local:** `@react-native-async-storage/async-storage`
-- **APIs Externas:** Valorant-API, Riot Data Dragon API, OverFast API
-- **Recursos Nativos e UI:** `expo-image-picker`, `expo-notifications`, `expo-haptics`, `expo-clipboard`, `@expo/vector-icons`
+| Jogo | Dados Dinâmicos | Fonte |
+| :--- | :--- | :--- |
+| **Valorant** | Agentes, elos gerais e Playercards (capas) | [Valorant-API](https://valorant-api.com/) |
+| **League of Legends** | Campeões, Splash Arts e brasões de elo | [Riot Data Dragon](https://developer.riotgames.com/docs/lol) & CommunityDragon |
+| **Overwatch 2** | Heróis e ícones de patente | [OverFast API](https://overfast-api.tekrop.fr/) |
+| **Rainbow Six Siege** | Operadores e patentes táticas | Configuração local integrada |
 
 ---
 
-## Estrutura de Diretórios
+## Estrutura do Projeto
 
 ```text
-├── app/                          # Rotas gerenciadas pelo Expo Router
-│   ├── _layout.tsx               # Root Layout (AuthProvider + Proteção de Rotas)
-│   ├── (auth)/                   # Stack Pública (Login e Cadastro)
-│   ├── (tabs)/                   # Navegação por Abas (Explorar, Criar +1, Perfil)
-│   └── lobby/                    # Stack de Detalhes, Candidatura e Edição
+├── app/
+│   ├── (auth)/             # Login e cadastro rápido
+│   ├── (tabs)/             # Navegação principal (Explorar, Criar, Perfil)
+│   ├── lobby/
+│   │   ├── [id].tsx        # Detalhes da sala, solicitações e chat
+│   │   └── edit/[id].tsx   # Edição de lobby
+│   ├── player/[id].tsx     # Perfil público estilo Steam e botão Seguir
+│   ├── profile/edit.tsx    # Edição de avatar, bio e escolha de Card
+│   └── _layout.tsx         # Roteamento raiz e controle de sessão
 └── src/
-    ├── components/               # Componentes reutilizáveis (LobbyCard, GameFilterBar, LoadingOrError)
-    ├── constants/                # Configurações de jogos, funções e tags
-    ├── contexts/                 # Contexto global de autenticação e sessão
-    ├── services/                 # Integração com APIs (gameApi.ts) e CRUD local (lobbyStorage.ts)
-    └── types/                    # Tipagens TypeScript
+    ├── components/         # LobbyCard, GameFilterBar, RankEmblem, LoadingOrError
+    ├── constants/          # Configurações dos jogos, cores e selos de reputação
+    ├── contexts/           # AuthContext (sessão, perfis multi-jogo, reputação e Modo Solo)
+    ├── services/           # gameApi (integração + cache) e lobbyStorage (CRUD + TTL)
+    └── types/              # Tipagens TypeScript
 ```
 
 ---
 
-## Como Executar o Projeto
+## Como Executar
 
-1. **Clone o repositório:**
-   ```bash
-   git clone [https://github.com/CaueAugustoSilva/ReadyUp.git](https://github.com/CaueAugustoSilva/ReadyUp.git)
-   cd ReadyUp
-   ```
-
-2. **Instale as dependências:**
+1. **Instale as dependências:**
    ```bash
    npm install
    ```
 
-3. **Inicie o servidor de desenvolvimento do Expo:**
+2. **Inicie o servidor de desenvolvimento:**
    ```bash
    npx expo start
    ```
+   *(Caso utilize redes com bloqueio de portas/firewall, inicie em modo túnel com `npx expo start --tunnel`).*
 
-4. **Execute no dispositivo físico:**
-   - Abra o aplicativo **Expo Go** no smartphone (Android ou iOS) e escaneie o QR Code exibido no terminal.
-
----
-
-## Credenciais de Acesso para Teste
-
-Utilize a conta pré-cadastrada abaixo para testar imediatamente o fluxo autenticado:
-
-- **E-mail:** `teste@readyup.com`
-- **Senha:** `123456`
-
-*(Também é possível criar uma nova conta pela tela "Cadastre-se").*
+3. **Abra no dispositivo:** Escaneie o QR Code utilizando o aplicativo **Expo Go** (Android ou iOS).
 
 ---
 
-## Capturas de Tela
+## Conta de Demonstração
 
-> **Nota:** Adicione abaixo os prints reais tirados do smartphone antes da entrega final (ex: `screenshots/login.png`, `screenshots/feed.png`, `screenshots/criar.png`, `screenshots/perfil.png`).
+Para testar rapidamente sem precisar criar um novo cadastro:
 
-| Tela de Login | Feed de Lobbies (+1) | Criar Lobby (APIs) | Perfil e Recursos Nativos |
-| :---: | :---: | :---: | :---: |
-| ![Login](screenshots/login.png) | ![Feed](screenshots/feed.png) | ![Criar](screenshots/criar.png) | ![Perfil](screenshots/perfil.png) |
+* **E-mail:** `teste@readyup.com`
+* **Senha:** `123456`
